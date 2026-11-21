@@ -273,14 +273,16 @@ export default function Playback() {
                 onLoad={() => setLoadedPlaybackKey(`${playbackCard.id}:${playbackToken}`)}
                 className={`max-h-[calc(100dvh-10rem)] w-auto max-w-[90vw] shrink-0 rounded-[1.25rem] object-contain shadow-[0_18px_50px_hsl(var(--foreground)/.12)] ${loadedPlaybackKey === `${playbackCard.id}:${playbackToken}` ? '' : 'invisible'}`}
               />
-              {loadedPlaybackKey === `${playbackCard.id}:${playbackToken}` && selectedTextCase !== 'none' && (!clickToReveal || titleIsRevealed) && (
-                <FittedSingleLineTitle
-                  text={formatCardText(playbackCard.title, selectedTextCase)}
-                  level={1}
-                  maxFontSize={64}
-                  minFontSize={16}
-                  className="mt-5 w-full max-w-[92vw] shrink-0 text-center font-bold leading-tight tracking-[-0.025em]"
-                />
+              {loadedPlaybackKey === `${playbackCard.id}:${playbackToken}` && selectedTextCase !== 'none' && (
+                <div className="mt-5 flex h-20 w-full shrink-0 items-center justify-center">
+                  <FittedSingleLineTitle
+                    text={formatCardText(playbackCard.title, selectedTextCase)}
+                    level={1}
+                    maxFontSize={64}
+                    minFontSize={16}
+                    className={`w-full max-w-[92vw] text-center font-bold leading-tight tracking-[-0.025em] ${clickToReveal && !titleIsRevealed ? 'invisible' : ''}`}
+                  />
+                </div>
               )}
             </motion.div>
           </AnimatePresence>
