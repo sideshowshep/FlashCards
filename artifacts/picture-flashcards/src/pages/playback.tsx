@@ -38,6 +38,7 @@ export default function Playback() {
   const [playbackOrder, setPlaybackOrder] = useState<Card[]>([]);
   const [playbackIndex, setPlaybackIndex] = useState(0);
   const [playbackToken, setPlaybackToken] = useState(0);
+  const [revealedPlaybackToken, setRevealedPlaybackToken] = useState<number | null>(null);
   const [loadedPlaybackKey, setLoadedPlaybackKey] = useState<string | null>(null);
   const [slideDirection, setSlideDirection] = useState<1 | -1>(1);
   const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
@@ -87,6 +88,13 @@ export default function Playback() {
     const value = new URLSearchParams(query).get('textCase');
     return isCardTextCase(value) ? value : 'upper';
   }, [location]);
+  const clickToReveal = useMemo(() => {
+    const query = typeof window !== 'undefined'
+      ? window.location.search
+      : (location.includes('?') ? location.slice(location.indexOf('?') + 1) : '');
+    return new URLSearchParams(query).get('clickToReveal') === 'true'
+      && selectedTextCase !== 'none';
+  }, [location, selectedTextCase]);
   const card = randomQuery.data;
   const playbackCard = playbackOrder[playbackIndex];
 
@@ -183,10 +191,27 @@ export default function Playback() {
   }
 
   if (playing && playbackCard) {
+    const titleIsRevealed = revealedPlaybackToken === playbackToken;
     return (
       <main
         className="playback-focus playback-education-font relative fixed inset-0 z-50 flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[hsl(var(--background))] px-5 py-6 text-[hsl(var(--foreground))]"
-        aria-label="Picture playback"
+        aria-label={`Picture playback${clickToReveal && !titleIsRevealed ? ', click or tap to reveal the title' : ''}`}
+        tabIndex={clickToReveal && !titleIsRevealed ? 0 : undefined}
+        onClick={() => {
+          if (clickToReveal && !titleIsRevealed) {
+            setRevealedPlaybackToken(playbackToken);
+          }
+        }}
+        onKeyDown={(event) => {
+          if (
+            clickToReveal
+            && !titleIsRevealed
+            && (event.key === 'Enter' || event.key === ' ')
+          ) {
+            event.preventDefault();
+            setRevealedPlaybackToken(playbackToken);
+          }
+        }}
         onTouchStart={(event) => {
           if (event.touches.length !== 1) {
             touchStartRef.current = null;
@@ -248,7 +273,7 @@ export default function Playback() {
                 onLoad={() => setLoadedPlaybackKey(`${playbackCard.id}:${playbackToken}`)}
                 className={`max-h-[calc(100dvh-10rem)] w-auto max-w-[90vw] shrink-0 rounded-[1.25rem] object-contain shadow-[0_18px_50px_hsl(var(--foreground)/.12)] ${loadedPlaybackKey === `${playbackCard.id}:${playbackToken}` ? '' : 'invisible'}`}
               />
-              {loadedPlaybackKey === `${playbackCard.id}:${playbackToken}` && selectedTextCase !== 'none' && (
+              {loadedPlaybackKey === `${playbackCard.id}:${playbackToken}` && selectedTextCase !== 'none' && (!clickToReveal || titleIsRevealed) && (
                 <FittedSingleLineTitle
                   text={formatCardText(playbackCard.title, selectedTextCase)}
                   level={1}

@@ -13,6 +13,7 @@ import {
 } from '@workspace/api-client-react';
 import type { Card } from '@workspace/api-client-react';
 import { BrandMark } from '@/components/brand-mark';
+import { Switch } from '@/components/ui/switch';
 import type { CardTextCase } from '@/lib/card-text';
 
 function categoryKey(category: string | null | undefined) {
@@ -71,6 +72,7 @@ export default function Admin() {
   const [startOpen, setStartOpen] = useState(false);
   const [selectedStartCategories, setSelectedStartCategories] = useState<string[]>([]);
   const [startTextCase, setStartTextCase] = useState<CardTextCase>('upper');
+  const [startClickToReveal, setStartClickToReveal] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(() => new Set());
   const [deleteError, setDeleteError] = useState('');
   const [visibilityError, setVisibilityError] = useState('');
@@ -131,6 +133,7 @@ export default function Admin() {
   const openStart = () => {
     setSelectedStartCategories([]);
     setStartTextCase('upper');
+    setStartClickToReveal(false);
     setStartOpen(true);
   };
 
@@ -156,7 +159,7 @@ export default function Admin() {
 
   const beginPractice = () => {
     if (!selectedStartCategories.length) return;
-    navigate(`/practice?categories=${selectedStartCategories.map((item) => encodeURIComponent(item)).join(',')}&textCase=${encodeURIComponent(startTextCase)}`);
+    navigate(`/practice?categories=${selectedStartCategories.map((item) => encodeURIComponent(item)).join(',')}&textCase=${encodeURIComponent(startTextCase)}&clickToReveal=${startClickToReveal && startTextCase !== 'none'}`);
   };
 
   const openEdit = (card: Card) => {
@@ -339,14 +342,32 @@ export default function Admin() {
               )}
             </div>
             <label className="mt-5 block">
-              <span className="mb-2 block font-mono text-[0.61rem] font-bold uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))]">Card text</span>
-              <select value={startTextCase} onChange={(event) => setStartTextCase(event.target.value as CardTextCase)} className="h-11 w-full rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/.75)] px-3 text-sm font-medium text-[hsl(var(--foreground))]" data-testid="select-start-text-case">
+              <span className="mb-2 block font-mono text-[0.61rem] font-bold uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))]">Text Case</span>
+              <select value={startTextCase} onChange={(event) => {
+                const nextTextCase = event.target.value as CardTextCase;
+                setStartTextCase(nextTextCase);
+                if (nextTextCase === 'none') setStartClickToReveal(false);
+              }} className="h-11 w-full rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/.75)] px-3 text-sm font-medium text-[hsl(var(--foreground))]" data-testid="select-start-text-case">
                 <option value="upper">Upper case</option>
                 <option value="mixed">Mixed case</option>
                 <option value="lower">Lower case</option>
-                <option value="none">No text</option>
+                <option value="none">No Text</option>
               </select>
             </label>
+            {startTextCase !== 'none' && (
+              <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-[hsl(var(--border))] px-4 py-3" data-testid="option-click-to-reveal">
+                <div>
+                  <p className="text-sm font-semibold">Click to Reveal</p>
+                  <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">Show the label after a tap or click.</p>
+                </div>
+                <Switch
+                  checked={startClickToReveal}
+                  onCheckedChange={setStartClickToReveal}
+                  aria-label="Click to Reveal"
+                  data-testid="switch-click-to-reveal"
+                />
+              </div>
+            )}
             <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="button" onClick={() => setStartOpen(false)} className="h-11 rounded-xl px-4 text-sm font-semibold text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]" data-testid="button-cancel-start">Cancel</button>
               <button type="button" onClick={beginPractice} disabled={!selectedStartCategories.length} className="h-11 rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50" data-testid="button-confirm-start">Start</button>
