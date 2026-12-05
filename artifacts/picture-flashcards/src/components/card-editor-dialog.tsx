@@ -57,7 +57,7 @@ function resizeImageForUpload(blob: Blob) {
 
     image.onload = () => {
       const longestEdge = Math.max(image.naturalWidth, image.naturalHeight);
-      const outputEdge = Math.min(MAX_UPLOAD_EDGE, longestEdge);
+      const outputEdge = MAX_UPLOAD_EDGE;
       const scale = outputEdge / longestEdge;
       const imageWidth = Math.max(1, Math.round(image.naturalWidth * scale));
       const imageHeight = Math.max(1, Math.round(image.naturalHeight * scale));

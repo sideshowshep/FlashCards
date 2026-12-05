@@ -111,6 +111,7 @@ async function prepareImage(
   crop: Crop | undefined,
   outputPath: string,
 ) {
+  await ensureStore();
   const parsed = parseDataUrl(imageData);
   if (!parsed.buffer.length) throw new Error("Image data is empty");
 
@@ -151,7 +152,6 @@ async function prepareImage(
       width: 1800,
       height: 1800,
       fit: "inside",
-      withoutEnlargement: true,
     })
     .jpeg({ quality: 88, progressive: true })
     .toFile(outputPath);

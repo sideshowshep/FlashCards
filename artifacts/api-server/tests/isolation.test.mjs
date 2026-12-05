@@ -247,3 +247,35 @@ test("preserves migrated catalogue and images and serves them from the persisten
     await stopApi(api);
   }
 });
+
+test("upscales small uploaded images for crop and card display", async () => {
+  const dataRoot = path.join(testDataRoot, "small-upload");
+  const port = await getFreePort();
+  const api = startApi(port, dataRoot);
+  const smallImage = await sharp({
+    create: { width: 24, height: 24, channels: 3, background: "#4a90e2" },
+  }).png().toBuffer();
+
+  try {
+    await waitForHealth(api, port);
+    const response = await fetch(`http://127.0.0.1:${port}/api/cards`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        title: "Small uploaded picture",
+        category: null,
+        imageData: `data:image/png;base64,${smallImage.toString("base64")}`,
+      }),
+    });
+    const responseBody = await response.text();
+    assert.equal(response.status, 201, `${responseBody}\n${api.output()}`);
+    const card = JSON.parse(responseBody);
+    const imageResponse = await fetch(`http://127.0.0.1:${port}${card.imageUrl}`);
+    assert.equal(imageResponse.status, 200);
+    const output = await sharp(Buffer.from(await imageResponse.arrayBuffer())).metadata();
+    assert.ok((output.width ?? 0) >= 1400);
+    assert.ok((output.height ?? 0) >= 1750);
+  } finally {
+    await stopApi(api);
+  }
+});
