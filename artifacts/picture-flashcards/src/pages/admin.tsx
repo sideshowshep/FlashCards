@@ -22,6 +22,21 @@ function categoryKey(category: string | null | undefined) {
 
 const UNCATEGORISED_CATEGORY_KEY = '__uncategorised__';
 const UNCATEGORISED_LABEL = 'Uncategorised';
+const EXPANDED_CATEGORIES_STORAGE_KEY = 'picture-flashcards:admin-expanded-categories';
+
+function takeSavedExpandedCategories() {
+  try {
+    const saved = sessionStorage.getItem(EXPANDED_CATEGORIES_STORAGE_KEY);
+    sessionStorage.removeItem(EXPANDED_CATEGORIES_STORAGE_KEY);
+    if (!saved) return new Set<string>();
+    const categories: unknown = JSON.parse(saved);
+    return Array.isArray(categories) && categories.every((category) => typeof category === 'string')
+      ? new Set<string>(categories)
+      : new Set<string>();
+  } catch {
+    return new Set<string>();
+  }
+}
 
 function CatalogueThumbnail({
   src,
@@ -73,7 +88,7 @@ export default function Admin() {
   const [selectedStartCategories, setSelectedStartCategories] = useState<string[]>([]);
   const [startTextCase, setStartTextCase] = useState<CardTextCase>('upper');
   const [startClickToReveal, setStartClickToReveal] = useState(false);
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(() => new Set());
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(takeSavedExpandedCategories);
   const [deleteError, setDeleteError] = useState('');
   const [visibilityError, setVisibilityError] = useState('');
   const [, navigate] = useLocation();
@@ -163,6 +178,14 @@ export default function Admin() {
   };
 
   const openEdit = (card: Card) => {
+    try {
+      sessionStorage.setItem(
+        EXPANDED_CATEGORIES_STORAGE_KEY,
+        JSON.stringify(Array.from(expandedCategories)),
+      );
+    } catch {
+      // Keep navigation working if session storage is unavailable.
+    }
     navigate(`/edit/${encodeURIComponent(card.id)}`);
   };
 
