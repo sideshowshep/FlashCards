@@ -317,7 +317,10 @@ export default function Admin() {
                                   muted={!card.isVisible}
                                   testId={`img-catalogue-${card.id}`}
                                 />
-                                <h3 className={`min-w-0 flex-1 truncate font-serif text-xl font-semibold tracking-[-0.035em] ${card.isVisible ? 'text-[hsl(var(--foreground))]' : 'text-[hsl(var(--muted-foreground))] opacity-70'}`} data-testid={`text-card-title-${card.id}`}>{card.title}</h3>
+                                <div className="min-w-0 flex-1">
+                                  <h3 className={`truncate font-serif text-xl font-semibold tracking-[-0.035em] ${card.isVisible ? 'text-[hsl(var(--foreground))]' : 'text-[hsl(var(--muted-foreground))] opacity-70'}`} data-testid={`text-card-title-${card.id}`}>{card.title}</h3>
+                                  {card.note.trim() && <p className="mt-0.5 line-clamp-2 whitespace-pre-line text-sm leading-snug text-[hsl(var(--muted-foreground))]" data-testid={`text-card-note-${card.id}`}>{card.note}</p>}
+                                </div>
                                 <button
                                   type="button"
                                   onClick={(event) => toggleCardVisibility(event, card)}

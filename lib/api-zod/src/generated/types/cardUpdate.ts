@@ -13,6 +13,8 @@ export interface CardUpdate {
      * @maxLength 120
      */
   title: string;
+  /** @maxLength 2000 */
+  note?: string;
   /** @nullable */
   category?: string | null;
   isVisible?: boolean;

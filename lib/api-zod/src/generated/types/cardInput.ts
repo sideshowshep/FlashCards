@@ -13,6 +13,8 @@ export interface CardInput {
      * @maxLength 120
      */
   title: string;
+  /** @maxLength 2000 */
+  note?: string;
   /**
      * @maxLength 60
      * @nullable

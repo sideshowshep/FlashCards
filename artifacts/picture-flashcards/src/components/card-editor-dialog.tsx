@@ -144,6 +144,7 @@ export function CardEditorDialog({ open, card, onClose, onSaved, page = false }:
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState('');
+  const [note, setNote] = useState('');
   const [category, setCategory] = useState('');
   const [categoryFocused, setCategoryFocused] = useState(false);
   const [imageData, setImageData] = useState('');
@@ -175,6 +176,7 @@ export function CardEditorDialog({ open, card, onClose, onSaved, page = false }:
   useEffect(() => {
     if (!open) return;
     setTitle(card?.title ?? '');
+    setNote(card?.note ?? '');
     setCategory(card?.category ?? '');
     setImageData('');
     setPreviewUrl(card?.imageUrl ?? '');
@@ -253,6 +255,7 @@ export function CardEditorDialog({ open, card, onClose, onSaved, page = false }:
           id: card.id,
           data: {
             title: trimmedTitle,
+            note: note.trim(),
             category: trimmedCategory || null,
             ...(imageData ? { imageData } : {}),
             ...(selectedCrop ? { crop: selectedCrop } : {}),
@@ -271,6 +274,7 @@ export function CardEditorDialog({ open, card, onClose, onSaved, page = false }:
         {
           data: {
             title: trimmedTitle,
+            note: note.trim(),
             category: trimmedCategory || null,
             imageData,
             ...(selectedCrop ? { crop: selectedCrop } : {}),
@@ -441,6 +445,18 @@ export function CardEditorDialog({ open, card, onClose, onSaved, page = false }:
               </div>
             </label>
           </div>
+          <label className="block">
+            <span className="mb-2 block font-mono text-[0.66rem] font-bold uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))]">Note <span className="font-sans font-normal normal-case tracking-normal">optional</span></span>
+            <textarea
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              maxLength={2000}
+              rows={4}
+              placeholder="Add a helpful detail about this picture"
+              className="w-full resize-y rounded-xl border border-[hsl(var(--input))] bg-[hsl(var(--background)/.45)] px-4 py-3 text-base leading-relaxed text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground)/.65)]"
+              data-testid="input-card-note"
+            />
+          </label>
 
           {error && <p className="rounded-xl border border-[hsl(var(--destructive)/.3)] bg-[hsl(var(--destructive)/.08)] px-4 py-3 text-sm text-[hsl(var(--destructive))]" role="alert" data-testid="status-editor-error">{error}</p>}
 

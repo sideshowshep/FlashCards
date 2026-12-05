@@ -23,6 +23,7 @@ export type Crop = {
 export type StoredCard = {
   id: string;
   title: string;
+  note: string;
   category: string | null;
   imageUrl: string;
   imageFile: string;
@@ -61,6 +62,9 @@ async function readCards(): Promise<StoredCard[]> {
   }
   return parsed.map((card) => ({
     ...(card as StoredCard),
+    note: typeof (card as Partial<StoredCard>).note === "string"
+      ? (card as StoredCard).note
+      : "",
     isVisible: (card as Partial<StoredCard>).isVisible !== false,
   }));
 }
@@ -189,6 +193,7 @@ export async function getSummary() {
 
 export async function createCard(input: {
   title: string;
+  note?: string;
   category?: string | null;
   imageData: string;
   crop?: Crop;
@@ -201,6 +206,7 @@ export async function createCard(input: {
   const card: StoredCard = {
     id,
     title: input.title.trim(),
+    note: input.note?.trim() ?? "",
     category: normaliseCategory(input.category),
     imageUrl: `/api/cards/images/${imageFile}`,
     imageFile,
@@ -218,6 +224,7 @@ export async function updateCard(
   id: string,
   input: {
     title: string;
+    note?: string;
     category?: string | null;
     isVisible?: boolean;
     imageData?: string;
@@ -240,6 +247,7 @@ export async function updateCard(
   const updated: StoredCard = {
     ...existing,
     title: input.title.trim(),
+    note: input.note === undefined ? existing.note : input.note.trim(),
     category: normaliseCategory(input.category),
     isVisible: input.isVisible ?? existing.isVisible,
     imageUrl,

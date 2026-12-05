@@ -9,6 +9,7 @@
 export interface Card {
   id: string;
   title: string;
+  note: string;
   /** @nullable */
   category: string | null;
   imageUrl: string;

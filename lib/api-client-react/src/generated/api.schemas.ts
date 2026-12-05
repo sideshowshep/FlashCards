@@ -23,6 +23,7 @@ export interface Crop {
 export interface Card {
   id: string;
   title: string;
+  note: string;
   /** @nullable */
   category: string | null;
   imageUrl: string;
@@ -37,6 +38,8 @@ export interface CardInput {
      * @maxLength 120
      */
   title: string;
+  /** @maxLength 2000 */
+  note?: string;
   /**
      * @maxLength 60
      * @nullable
@@ -53,6 +56,8 @@ export interface CardUpdate {
      * @maxLength 120
      */
   title: string;
+  /** @maxLength 2000 */
+  note?: string;
   /** @nullable */
   category?: string | null;
   isVisible?: boolean;

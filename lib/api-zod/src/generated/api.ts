@@ -27,6 +27,7 @@ export const ListCardsQueryParams = zod.object({
 export const ListCardsResponseItem = zod.object({
   "id": zod.string(),
   "title": zod.string(),
+  "note": zod.string(),
   "category": zod.string().nullable(),
   "imageUrl": zod.string(),
   "isVisible": zod.boolean(),
@@ -40,6 +41,8 @@ export const ListCardsResponse = zod.array(ListCardsResponseItem)
  * @summary Create a flashcard
  */
 export const createCardBodyTitleMax = 120;
+
+export const createCardBodyNoteMax = 2000;
 
 export const createCardBodyCategoryMax = 60;
 
@@ -56,6 +59,7 @@ export const createCardBodyCropHeightExclusiveMin = 0;
 
 export const CreateCardBody = zod.object({
   "title": zod.string().min(1).max(createCardBodyTitleMax),
+  "note": zod.string().max(createCardBodyNoteMax).optional(),
   "category": zod.string().max(createCardBodyCategoryMax).nullish(),
   "imageData": zod.string().min(1),
   "crop": zod.object({
@@ -69,6 +73,7 @@ export const CreateCardBody = zod.object({
 export const CreateCardResponse = zod.object({
   "id": zod.string(),
   "title": zod.string(),
+  "note": zod.string(),
   "category": zod.string().nullable(),
   "imageUrl": zod.string(),
   "isVisible": zod.boolean(),
@@ -97,6 +102,7 @@ export const GetRandomCardQueryParams = zod.object({
 export const GetRandomCardResponse = zod.object({
   "id": zod.string(),
   "title": zod.string(),
+  "note": zod.string(),
   "category": zod.string().nullable(),
   "imageUrl": zod.string(),
   "isVisible": zod.boolean(),
@@ -114,6 +120,8 @@ export const UpdateCardParams = zod.object({
 
 export const updateCardBodyTitleMax = 120;
 
+export const updateCardBodyNoteMax = 2000;
+
 export const updateCardBodyCropXMin = 0;
 
 export const updateCardBodyCropYMin = 0;
@@ -126,6 +134,7 @@ export const updateCardBodyCropHeightExclusiveMin = 0;
 
 export const UpdateCardBody = zod.object({
   "title": zod.string().min(1).max(updateCardBodyTitleMax),
+  "note": zod.string().max(updateCardBodyNoteMax).optional(),
   "category": zod.string().nullish(),
   "isVisible": zod.boolean().optional(),
   "imageData": zod.string().optional(),
@@ -140,6 +149,7 @@ export const UpdateCardBody = zod.object({
 export const UpdateCardResponse = zod.object({
   "id": zod.string(),
   "title": zod.string(),
+  "note": zod.string(),
   "category": zod.string().nullable(),
   "imageUrl": zod.string(),
   "isVisible": zod.boolean(),

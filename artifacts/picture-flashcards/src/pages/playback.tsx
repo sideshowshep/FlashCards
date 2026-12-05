@@ -274,14 +274,21 @@ export default function Playback() {
                 className={`max-h-[calc(100dvh-10rem)] w-auto max-w-[90vw] shrink-0 rounded-[1.25rem] object-contain shadow-[0_18px_50px_hsl(var(--foreground)/.12)] ${loadedPlaybackKey === `${playbackCard.id}:${playbackToken}` ? '' : 'invisible'}`}
               />
               {loadedPlaybackKey === `${playbackCard.id}:${playbackToken}` && selectedTextCase !== 'none' && (
-                <div className="mt-5 flex h-20 w-full shrink-0 items-center justify-center">
-                  <FittedSingleLineTitle
-                    text={formatCardText(playbackCard.title, selectedTextCase)}
-                    level={1}
-                    maxFontSize={64}
-                    minFontSize={16}
-                    className={`w-full max-w-[92vw] text-center font-bold leading-tight tracking-[-0.025em] ${clickToReveal && !titleIsRevealed ? 'invisible' : ''}`}
-                  />
+                <div className={`mt-5 flex w-full shrink-0 flex-col items-center justify-center ${playbackCard.note.trim() ? 'h-32' : 'h-20'}`}>
+                  <div className={`flex w-full flex-col items-center ${clickToReveal && !titleIsRevealed ? 'invisible' : ''}`}>
+                    <FittedSingleLineTitle
+                      text={formatCardText(playbackCard.title, selectedTextCase)}
+                      level={1}
+                      maxFontSize={64}
+                      minFontSize={16}
+                      className="w-full max-w-[92vw] text-center font-bold leading-tight tracking-[-0.025em]"
+                    />
+                    {playbackCard.note.trim() && (
+                      <p className="mt-1 max-h-[20dvh] max-w-[88vw] overflow-y-auto whitespace-pre-line text-center text-sm leading-relaxed text-[hsl(var(--muted-foreground))]">
+                        {playbackCard.note}
+                      </p>
+                    )}
+                  </div>
                 </div>
               )}
             </motion.div>
@@ -351,6 +358,7 @@ export default function Playback() {
                     {selectedTextCase !== 'none' && (
                       <FittedSingleLineTitle text={formatCardText(card.title, selectedTextCase)} level={2} maxFontSize={40} minFontSize={18} className="w-full max-w-full font-serif font-semibold tracking-[-0.045em]" testId={`text-playback-title-${card.id}`} />
                     )}
+                    {card.note.trim() && <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[hsl(var(--muted-foreground))]" data-testid={`text-playback-note-${card.id}`}>{card.note}</p>}
                   </div>
                   <div className="flex items-center gap-2">
                     <button type="button" onClick={() => (playing ? setPlaying(false) : startPlayback())} className="inline-flex h-11 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-emerald-700" data-testid="button-toggle-playback">

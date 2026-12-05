@@ -189,7 +189,9 @@ test("rejects occupied ports without affecting the existing listener and shuts d
       const replacementResponse = await waitForHealth(replacement, port);
       assert.equal(replacementResponse.status, 200);
       const persistedCards = await fetch(`http://127.0.0.1:${port}/api/cards`);
-      assert.equal((await persistedCards.json())[0]?.title, "Persistent test card");
+      const [persistedCard] = await persistedCards.json();
+      assert.equal(persistedCard?.title, "Persistent test card");
+      assert.equal(persistedCard?.note, "");
     } finally {
       await stopApi(replacement);
     }
@@ -263,6 +265,7 @@ test("upscales small uploaded images for crop and card display", async () => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         title: "Small uploaded picture",
+        note: "First line\nSecond line",
         category: null,
         imageData: `data:image/png;base64,${smallImage.toString("base64")}`,
       }),
@@ -270,6 +273,23 @@ test("upscales small uploaded images for crop and card display", async () => {
     const responseBody = await response.text();
     assert.equal(response.status, 201, `${responseBody}\n${api.output()}`);
     const card = JSON.parse(responseBody);
+    assert.equal(card.note, "First line\nSecond line");
+
+    const updateResponse = await fetch(
+      `http://127.0.0.1:${port}/api/cards/${card.id}`,
+      {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          title: card.title,
+          note: "Updated note",
+          category: null,
+        }),
+      },
+    );
+    assert.equal(updateResponse.status, 200);
+    assert.equal((await updateResponse.json()).note, "Updated note");
+
     const imageResponse = await fetch(`http://127.0.0.1:${port}${card.imageUrl}`);
     assert.equal(imageResponse.status, 200);
     const output = await sharp(Buffer.from(await imageResponse.arrayBuffer())).metadata();
