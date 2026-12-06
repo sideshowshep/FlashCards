@@ -98,6 +98,7 @@ export default function Admin() {
   const [selectedStartCategories, setSelectedStartCategories] = useState<string[]>([]);
   const [startTextCase, setStartTextCase] = useState<CardTextCase>('upper');
   const [startClickToReveal, setStartClickToReveal] = useState(false);
+  const [startShowCategory, setStartShowCategory] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(takeSavedExpandedCategories);
   const [deleteError, setDeleteError] = useState('');
   const [visibilityError, setVisibilityError] = useState('');
@@ -163,6 +164,7 @@ export default function Admin() {
     setSelectedStartCategories([]);
     setStartTextCase('upper');
     setStartClickToReveal(false);
+    setStartShowCategory(false);
     setStartOpen(true);
   };
 
@@ -244,7 +246,7 @@ export default function Admin() {
 
   const beginPractice = () => {
     if (!selectedStartCategories.length) return;
-    navigate(`/practice?categories=${selectedStartCategories.map((item) => encodeURIComponent(item)).join(',')}&textCase=${encodeURIComponent(startTextCase)}&clickToReveal=${startClickToReveal && startTextCase !== 'none'}`);
+    navigate(`/practice?categories=${selectedStartCategories.map((item) => encodeURIComponent(item)).join(',')}&textCase=${encodeURIComponent(startTextCase)}&clickToReveal=${startClickToReveal && startTextCase !== 'none'}&showCategory=${startShowCategory}`);
   };
 
   const openSaveTest = () => {
@@ -267,6 +269,7 @@ export default function Admin() {
           categories: selectedStartCategories,
           textCase: startTextCase,
           clickToReveal: startClickToReveal && startTextCase !== 'none',
+          showCategory: startShowCategory,
         },
       },
       {
@@ -515,6 +518,18 @@ export default function Admin() {
                 />
               </div>
             )}
+            <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-[hsl(var(--border))] px-4 py-3" data-testid="option-show-category">
+              <div>
+                <p className="text-sm font-semibold">Show category</p>
+                <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">Display it above each picture.</p>
+              </div>
+              <Switch
+                checked={startShowCategory}
+                onCheckedChange={setStartShowCategory}
+                aria-label="Show category"
+                data-testid="switch-show-category"
+              />
+            </div>
             <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="button" onClick={() => setStartOpen(false)} className="h-11 rounded-xl px-4 text-sm font-semibold text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]" data-testid="button-cancel-start">Cancel</button>
               <button type="button" onClick={openSaveTest} disabled={!selectedStartCategories.length} className="h-11 rounded-xl border border-[hsl(var(--border))] px-4 text-sm font-semibold text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] disabled:cursor-not-allowed disabled:opacity-50" data-testid="button-save-as-test">Save as Test</button>

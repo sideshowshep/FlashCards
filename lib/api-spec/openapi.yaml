@@ -350,11 +350,13 @@ components:
           enum: [upper, mixed, lower, none]
         clickToReveal:
           type: boolean
+        showCategory:
+          type: boolean
         createdAt:
           type: string
         updatedAt:
           type: string
-      required: [id, name, categories, textCase, clickToReveal, createdAt, updatedAt]
+      required: [id, name, categories, textCase, clickToReveal, showCategory, createdAt, updatedAt]
     TestInput:
       type: object
       properties:
@@ -371,6 +373,8 @@ components:
           type: string
           enum: [upper, mixed, lower, none]
         clickToReveal:
+          type: boolean
+        showCategory:
           type: boolean
       required: [name, categories, textCase, clickToReveal]
     TestRename:

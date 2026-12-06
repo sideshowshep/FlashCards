@@ -389,6 +389,7 @@ test("saved slideshow tests persist and support rename and delete", async () => 
     categories: ["pets", "home"],
     textCase: "mixed",
     clickToReveal: true,
+    showCategory: true,
   };
   const firstApi = startApi(port, dataRoot);
   let replacementApi;
@@ -405,6 +406,7 @@ test("saved slideshow tests persist and support rename and delete", async () => 
     assert.equal(createdTest.name, config.name);
     assert.deepEqual(createdTest.categories, config.categories);
     assert.equal(createdTest.clickToReveal, true);
+    assert.equal(createdTest.showCategory, true);
     await stopApi(firstApi);
 
     replacementApi = startApi(port, dataRoot);

@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "id": "efefd084-e1e3-4841-897a-35908174ef3b",
+    "name": "Test test",
+    "categories": [
+      "people",
+      "at home"
+    ],
+    "textCase": "mixed",
+    "clickToReveal": true,
+    "createdAt": "2026-12-06T09:51:31.372Z",
+    "updatedAt": "2026-12-06T09:51:31.372Z"
+  }
+]

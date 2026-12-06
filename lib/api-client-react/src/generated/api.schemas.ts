@@ -99,6 +99,7 @@ export interface SavedTest {
   categories: string[];
   textCase: SavedTestTextCase;
   clickToReveal: boolean;
+  showCategory: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -123,6 +124,7 @@ export interface TestInput {
   categories: string[];
   textCase: TestInputTextCase;
   clickToReveal: boolean;
+  showCategory?: boolean;
 }
 
 export interface TestRename {

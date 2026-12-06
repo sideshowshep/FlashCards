@@ -200,6 +200,7 @@ export const ListTestsResponseItem = zod.object({
   "categories": zod.array(zod.string()),
   "textCase": zod.enum(['upper', 'mixed', 'lower', 'none']),
   "clickToReveal": zod.boolean(),
+  "showCategory": zod.boolean(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -218,7 +219,8 @@ export const CreateTestBody = zod.object({
   "name": zod.string().min(1).max(createTestBodyNameMax),
   "categories": zod.array(zod.string()).min(1),
   "textCase": zod.enum(['upper', 'mixed', 'lower', 'none']),
-  "clickToReveal": zod.boolean()
+  "clickToReveal": zod.boolean(),
+  "showCategory": zod.boolean().optional()
 })
 
 export const CreateTestResponse = zod.object({
@@ -227,6 +229,7 @@ export const CreateTestResponse = zod.object({
   "categories": zod.array(zod.string()),
   "textCase": zod.enum(['upper', 'mixed', 'lower', 'none']),
   "clickToReveal": zod.boolean(),
+  "showCategory": zod.boolean(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -253,6 +256,7 @@ export const RenameTestResponse = zod.object({
   "categories": zod.array(zod.string()),
   "textCase": zod.enum(['upper', 'mixed', 'lower', 'none']),
   "clickToReveal": zod.boolean(),
+  "showCategory": zod.boolean(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })

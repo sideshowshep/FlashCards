@@ -19,7 +19,7 @@ function categoryKey(value: string | null | undefined) {
 
 function practiceUrl(savedTest: SavedTest) {
   const categories = savedTest.categories.map((category) => encodeURIComponent(category)).join(',');
-  return `/practice?categories=${categories}&textCase=${encodeURIComponent(savedTest.textCase)}&clickToReveal=${savedTest.clickToReveal}`;
+  return `/practice?categories=${categories}&textCase=${encodeURIComponent(savedTest.textCase)}&clickToReveal=${savedTest.clickToReveal}&showCategory=${savedTest.showCategory}`;
 }
 
 export default function Tests() {
@@ -116,6 +116,7 @@ export default function Tests() {
                         <p className="mt-1 font-mono text-[0.62rem] font-bold uppercase tracking-[0.1em] text-[hsl(var(--muted-foreground))]">
                           {savedTest.textCase === 'none' ? 'No text' : `${savedTest.textCase} case`}
                           {savedTest.clickToReveal ? ' · click to reveal' : ''}
+                          {savedTest.showCategory ? ' · category shown' : ''}
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">

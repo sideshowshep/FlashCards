@@ -17,4 +17,5 @@ export interface TestInput {
   categories: string[];
   textCase: TestInputTextCase;
   clickToReveal: boolean;
+  showCategory?: boolean;
 }

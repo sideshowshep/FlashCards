@@ -13,6 +13,7 @@ export interface SavedTest {
   categories: string[];
   textCase: SavedTestTextCase;
   clickToReveal: boolean;
+  showCategory: boolean;
   createdAt: string;
   updatedAt: string;
 }

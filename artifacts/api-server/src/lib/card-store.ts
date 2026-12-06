@@ -38,6 +38,7 @@ export type StoredTest = {
   categories: string[];
   textCase: "upper" | "mixed" | "lower" | "none";
   clickToReveal: boolean;
+  showCategory: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -101,7 +102,10 @@ async function readTests(): Promise<StoredTest[]> {
   if (!Array.isArray(parsed)) {
     throw new Error("The saved tests collection is not a JSON array");
   }
-  return parsed as StoredTest[];
+  return parsed.map((savedTest) => ({
+    ...(savedTest as StoredTest),
+    showCategory: (savedTest as Partial<StoredTest>).showCategory === true,
+  }));
 }
 
 async function writeTests(tests: StoredTest[]) {
@@ -274,6 +278,7 @@ export async function createTest(input: {
   categories: string[];
   textCase: StoredTest["textCase"];
   clickToReveal: boolean;
+  showCategory?: boolean;
 }) {
   const now = new Date().toISOString();
   const savedTest: StoredTest = {
@@ -282,6 +287,7 @@ export async function createTest(input: {
     categories: [...new Set(input.categories)],
     textCase: input.textCase,
     clickToReveal: input.clickToReveal && input.textCase !== "none",
+    showCategory: input.showCategory ?? false,
     createdAt: now,
     updatedAt: now,
   };

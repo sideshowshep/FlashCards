@@ -95,6 +95,12 @@ export default function Playback() {
     return new URLSearchParams(query).get('clickToReveal') === 'true'
       && selectedTextCase !== 'none';
   }, [location, selectedTextCase]);
+  const showCategory = useMemo(() => {
+    const query = typeof window !== 'undefined'
+      ? window.location.search
+      : (location.includes('?') ? location.slice(location.indexOf('?') + 1) : '');
+    return new URLSearchParams(query).get('showCategory') === 'true';
+  }, [location]);
   const card = randomQuery.data;
   const playbackCard = playbackOrder[playbackIndex];
 
@@ -266,6 +272,11 @@ export default function Playback() {
               transition={{ type: 'spring', stiffness: 360, damping: 34, mass: 0.8 }}
               className="absolute inset-0 flex flex-col items-center justify-center"
             >
+              {showCategory && playbackCard.category && (
+                <p className="mb-3 shrink-0 font-mono text-sm font-bold uppercase tracking-[0.16em] text-[hsl(var(--primary))]">
+                  {playbackCard.category}
+                </p>
+              )}
               <img
                 ref={playbackImageRef}
                 src={playbackCard.imageUrl}
@@ -347,10 +358,10 @@ export default function Playback() {
               </div>
             ) : card ? (
               <div className="animate-card-in overflow-hidden rounded-[25px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-[0_16px_45px_hsl(var(--foreground)/.08)]" key={card.id} data-testid={`card-playback-${card.id}`}>
+                {showCategory && card.category && <p className="px-5 pt-5 font-mono text-[0.62rem] font-bold uppercase tracking-[0.15em] text-[hsl(var(--primary))] sm:px-7 sm:pt-7" data-testid={`text-playback-category-${card.id}`}>{card.category}</p>}
                 <div className="relative aspect-[4/5] overflow-hidden bg-[hsl(var(--muted))]">
                   <img src={card.imageUrl} alt={card.title} className="h-full w-full object-cover" data-testid={`img-playback-${card.id}`} />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[hsl(var(--foreground)/.28)] to-transparent" />
-                  {card.category && <span className="absolute left-4 top-4 rounded-full bg-[hsl(var(--card)/.9)] px-3 py-1.5 font-mono text-[0.6rem] font-bold uppercase tracking-[0.13em] text-[hsl(var(--primary))]">{card.category}</span>}
                 </div>
                 <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
                   <div className="min-w-0 flex-1">
