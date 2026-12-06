@@ -191,6 +191,27 @@ export async function getSummary() {
   };
 }
 
+export async function renameCategory(category: string, newName: string) {
+  const sourceKey = categoryKey(category);
+  const normalizedName = normaliseCategory(newName);
+  if (!sourceKey || !normalizedName) return 0;
+
+  const cards = await readCards();
+  let updated = 0;
+  const renamed = cards.map((card) => {
+    if (categoryKey(card.category) !== sourceKey) return card;
+    updated += 1;
+    return {
+      ...card,
+      category: normalizedName,
+      updatedAt: new Date().toISOString(),
+    };
+  });
+
+  if (updated > 0) await writeCards(renamed);
+  return updated;
+}
+
 export async function createCard(input: {
   title: string;
   note?: string;

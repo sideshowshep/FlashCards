@@ -9,6 +9,8 @@ import {
   GetRandomCardResponse,
   ListCardsQueryParams,
   ListCardsResponse,
+  RenameCategoryBody,
+  RenameCategoryResponse,
   UpdateCardBody,
   UpdateCardParams,
   UpdateCardResponse,
@@ -20,6 +22,7 @@ import {
   getRandomCard,
   getSummary,
   listCards,
+  renameCategory,
   updateCard,
 } from "../lib/card-store";
 
@@ -83,6 +86,22 @@ router.post("/cards", async (req, res, next) => {
     const body = CreateCardBody.parse(req.body);
     const card = await createCard(body);
     res.status(201).json(CreateCardResponse.parse(publicCard(card)));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/cards/rename-category", async (req, res, next) => {
+  try {
+    const body = RenameCategoryBody.parse(req.body);
+    const category = body.category.trim();
+    const newName = body.newName.trim();
+    if (!category || !newName) {
+      res.status(400).json({ error: "Category names cannot be blank" });
+      return;
+    }
+    const updated = await renameCategory(category, newName);
+    res.json(RenameCategoryResponse.parse({ updated }));
   } catch (error) {
     next(error);
   }

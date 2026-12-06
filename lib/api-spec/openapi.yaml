@@ -97,6 +97,26 @@ paths:
                 $ref: "#/components/schemas/Card"
         "404":
           description: No matching cards
+  /cards/rename-category:
+    post:
+      operationId: renameCategory
+      tags: [cards]
+      summary: Rename a category across all its cards
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryRename"
+      responses:
+        "200":
+          description: Number of cards updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryRenameResponse"
+        "400":
+          description: Invalid category name
   /cards/{id}:
     patch:
       operationId: updateCard
@@ -221,6 +241,25 @@ components:
         crop:
           $ref: "#/components/schemas/Crop"
       required: [title]
+    CategoryRename:
+      type: object
+      properties:
+        category:
+          type: string
+          minLength: 1
+          maxLength: 60
+        newName:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required: [category, newName]
+    CategoryRenameResponse:
+      type: object
+      properties:
+        updated:
+          type: integer
+          minimum: 0
+      required: [updated]
     CardsSummary:
       type: object
       properties:

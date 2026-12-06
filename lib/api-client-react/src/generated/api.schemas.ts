@@ -65,6 +65,24 @@ export interface CardUpdate {
   crop?: Crop;
 }
 
+export interface CategoryRename {
+  /**
+     * @minLength 1
+     * @maxLength 60
+     */
+  category: string;
+  /**
+     * @minLength 1
+     * @maxLength 60
+     */
+  newName: string;
+}
+
+export interface CategoryRenameResponse {
+  /** @minimum 0 */
+  updated: number;
+}
+
 export interface CardsSummary {
   total: number;
   categories: number;

@@ -10,6 +10,8 @@ export * from './card';
 export * from './cardInput';
 export * from './cardsSummary';
 export * from './cardUpdate';
+export * from './categoryRename';
+export * from './categoryRenameResponse';
 export * from './crop';
 export * from './getRandomCardParams';
 export * from './healthStatus';

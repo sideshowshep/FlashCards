@@ -112,6 +112,29 @@ export const GetRandomCardResponse = zod.object({
 
 
 /**
+ * @summary Rename a category across all its cards
+ */
+export const renameCategoryBodyCategoryMax = 60;
+
+export const renameCategoryBodyNewNameMax = 60;
+
+
+
+export const RenameCategoryBody = zod.object({
+  "category": zod.string().min(1).max(renameCategoryBodyCategoryMax),
+  "newName": zod.string().min(1).max(renameCategoryBodyNewNameMax)
+})
+
+export const renameCategoryResponseUpdatedMin = 0;
+
+
+
+export const RenameCategoryResponse = zod.object({
+  "updated": zod.number().int().min(renameCategoryResponseUpdatedMin)
+})
+
+
+/**
  * @summary Update a flashcard
  */
 export const UpdateCardParams = zod.object({

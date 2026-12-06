@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import { ChevronDown, CircleAlert, Eye, EyeOff, FolderOpen, LoaderCircle, Plus, Trash2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -9,6 +9,7 @@ import {
   useGetCardsSummary,
   useHealthCheck,
   useListCards,
+  useRenameCategory,
   useUpdateCard,
 } from '@workspace/api-client-react';
 import type { Card } from '@workspace/api-client-react';
@@ -84,6 +85,9 @@ function CatalogueThumbnail({
 export default function Admin() {
   const queryClient = useQueryClient();
   const [deleteTarget, setDeleteTarget] = useState<Card | null>(null);
+  const [renameTarget, setRenameTarget] = useState('');
+  const [renameValue, setRenameValue] = useState('');
+  const [renameError, setRenameError] = useState('');
   const [startOpen, setStartOpen] = useState(false);
   const [selectedStartCategories, setSelectedStartCategories] = useState<string[]>([]);
   const [startTextCase, setStartTextCase] = useState<CardTextCase>('upper');
@@ -91,12 +95,15 @@ export default function Admin() {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(takeSavedExpandedCategories);
   const [deleteError, setDeleteError] = useState('');
   const [visibilityError, setVisibilityError] = useState('');
+  const renameTimerRef = useRef<number | null>(null);
+  const longPressTriggeredRef = useRef(false);
   const [, navigate] = useLocation();
   const allCardsQuery = useListCards();
   const summaryQuery = useGetCardsSummary();
   const healthQuery = useHealthCheck();
   const deleteCard = useDeleteCard();
   const updateCard = useUpdateCard();
+  const renameCategoryMutation = useRenameCategory();
   const cards = allCardsQuery.data ?? [];
   const categories = useMemo(
     () => {
@@ -170,6 +177,62 @@ export default function Admin() {
       }
       return next;
     });
+  };
+
+  const clearRenameTimer = () => {
+    if (renameTimerRef.current !== null) {
+      window.clearTimeout(renameTimerRef.current);
+      renameTimerRef.current = null;
+    }
+  };
+
+  const startCategoryLongPress = (category: string) => {
+    clearRenameTimer();
+    longPressTriggeredRef.current = false;
+    renameTimerRef.current = window.setTimeout(() => {
+      longPressTriggeredRef.current = true;
+      setRenameTarget(category);
+      setRenameValue(category);
+      setRenameError('');
+    }, 600);
+  };
+
+  const closeRenameDialog = () => {
+    clearRenameTimer();
+    longPressTriggeredRef.current = false;
+    setRenameTarget('');
+    setRenameError('');
+  };
+
+  const submitCategoryRename = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const newName = renameValue.trim();
+    const currentName = renameTarget;
+    if (!newName) {
+      setRenameError('Enter a category name.');
+      return;
+    }
+    renameCategoryMutation.mutate(
+      { data: { category: currentName, newName } },
+      {
+        onSuccess: ({ updated }) => {
+          if (updated === 0) {
+            setRenameError('That category could not be found.');
+            return;
+          }
+          setExpandedCategories((current) => {
+            const next = new Set(current);
+            const wasExpanded = next.delete(categoryKey(currentName));
+            if (wasExpanded) next.add(categoryKey(newName));
+            return next;
+          });
+          queryClient.invalidateQueries({ queryKey: getListCardsQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getGetCardsSummaryQueryKey() });
+          closeRenameDialog();
+        },
+        onError: () => setRenameError('The category could not be renamed. Try again.'),
+      },
+    );
   };
 
   const beginPractice = () => {
@@ -277,14 +340,32 @@ export default function Admin() {
                   {(() => {
                     const groupKey = categoryKey(group) || 'uncategorized';
                     const isExpanded = expandedCategories.has(groupKey);
+                    const canRenameCategory = groupCards.some((card) => Boolean(card.category?.trim()));
                     return (
                       <>
                         <button
                           type="button"
-                          onClick={() => toggleCategory(groupKey)}
-                          className="mb-4 flex w-full items-center gap-3 text-left"
+                          onClick={() => {
+                            if (longPressTriggeredRef.current) {
+                              longPressTriggeredRef.current = false;
+                              return;
+                            }
+                            toggleCategory(groupKey);
+                          }}
+                          onPointerDown={(event) => {
+                            if (canRenameCategory && event.button === 0) startCategoryLongPress(group);
+                          }}
+                          onPointerUp={clearRenameTimer}
+                          onPointerLeave={clearRenameTimer}
+                          onPointerCancel={() => {
+                            clearRenameTimer();
+                            longPressTriggeredRef.current = false;
+                          }}
+                          onContextMenu={(event) => event.preventDefault()}
+                          className="mb-4 flex w-full select-none items-center gap-3 text-left"
                           aria-expanded={isExpanded}
                           aria-controls={`category-content-${group.replace(/\s+/g, '-').toLowerCase()}`}
+                          title={canRenameCategory ? 'Long press to rename this category' : undefined}
                           data-testid={`button-toggle-category-${groupKey}`}
                         >
                           <h3 id={`category-${group.replace(/\s+/g, '-').toLowerCase()}`} className="font-serif text-2xl font-semibold tracking-[-0.04em]">{group}</h3>
@@ -415,6 +496,33 @@ export default function Admin() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+      {renameTarget && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-[hsl(var(--foreground)/.38)] p-5 backdrop-blur-[3px]" role="presentation">
+          <form onSubmit={submitCategoryRename} className="animate-lift-in w-full max-w-md rounded-[24px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6 shadow-[0_24px_80px_hsl(var(--foreground)/.22)] sm:p-8" role="dialog" aria-modal="true" aria-labelledby="rename-category-title" data-testid="dialog-rename-category">
+            <p className="font-mono text-[0.61rem] font-bold uppercase tracking-[0.18em] text-[hsl(var(--primary))]">Rename category</p>
+            <h2 id="rename-category-title" className="mt-2 font-serif text-3xl font-semibold leading-tight tracking-[-0.045em]">Change “{renameTarget}”</h2>
+            <p className="mt-3 text-sm leading-relaxed text-[hsl(var(--muted-foreground))]">This updates the category name on every card in this group.</p>
+            <label className="mt-5 block">
+              <span className="mb-2 block font-mono text-[0.61rem] font-bold uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))]">New name</span>
+              <input
+                autoFocus
+                value={renameValue}
+                onChange={(event) => setRenameValue(event.target.value)}
+                maxLength={60}
+                className="h-12 w-full rounded-xl border border-[hsl(var(--input))] bg-[hsl(var(--background)/.45)] px-4 text-base text-[hsl(var(--foreground))]"
+                data-testid="input-rename-category"
+              />
+            </label>
+            {renameError && <p className="mt-3 text-sm text-[hsl(var(--destructive))]" role="alert" data-testid="status-rename-category-error">{renameError}</p>}
+            <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button type="button" onClick={closeRenameDialog} className="h-11 rounded-xl px-4 text-sm font-semibold text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]" data-testid="button-cancel-rename-category">Cancel</button>
+              <button type="submit" disabled={renameCategoryMutation.isPending} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[hsl(var(--primary))] px-5 text-sm font-semibold text-[hsl(var(--primary-foreground))] disabled:opacity-70" data-testid="button-confirm-rename-category">
+                {renameCategoryMutation.isPending && <LoaderCircle size={15} className="animate-spin" />} Save name
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </main>

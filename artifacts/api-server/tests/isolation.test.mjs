@@ -299,3 +299,70 @@ test("upscales small uploaded images for crop and card display", async () => {
     await stopApi(api);
   }
 });
+
+test("renames every card in a category without changing other cards", async () => {
+  const dataRoot = path.join(testDataRoot, "category-rename");
+  const port = await getFreePort();
+  const api = startApi(port, dataRoot);
+  const cards = [
+    {
+      id: "pet-one",
+      title: "Cat",
+      category: "Pets",
+      imageUrl: "/api/cards/images/pet-one.jpg",
+      imageFile: "pet-one.jpg",
+      isVisible: true,
+      createdAt: "2026-10-12T00:00:00.000Z",
+      updatedAt: "2026-10-12T00:00:00.000Z",
+    },
+    {
+      id: "pet-two",
+      title: "Dog",
+      category: "pets",
+      imageUrl: "/api/cards/images/pet-two.jpg",
+      imageFile: "pet-two.jpg",
+      isVisible: true,
+      createdAt: "2026-10-12T00:00:00.000Z",
+      updatedAt: "2026-10-12T00:00:00.000Z",
+    },
+    {
+      id: "family-one",
+      title: "House",
+      category: "Family",
+      imageUrl: "/api/cards/images/family-one.jpg",
+      imageFile: "family-one.jpg",
+      isVisible: true,
+      createdAt: "2026-10-12T00:00:00.000Z",
+      updatedAt: "2026-10-12T00:00:00.000Z",
+    },
+  ];
+  await mkdir(dataRoot, { recursive: true });
+  await writeFile(path.join(dataRoot, "cards.json"), `${JSON.stringify(cards)}\n`);
+
+  try {
+    await waitForHealth(api, port);
+    const renameResponse = await fetch(
+      `http://127.0.0.1:${port}/api/cards/rename-category`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ category: "Pets", newName: "Animals" }),
+      },
+    );
+    assert.equal(renameResponse.status, 200);
+    assert.deepEqual(await renameResponse.json(), { updated: 2 });
+
+    const listResponse = await fetch(`http://127.0.0.1:${port}/api/cards`);
+    const renamedCards = await listResponse.json();
+    assert.deepEqual(
+      renamedCards.map(({ id, category }) => [id, category]),
+      [
+        ["pet-one", "Animals"],
+        ["pet-two", "Animals"],
+        ["family-one", "Family"],
+      ],
+    );
+  } finally {
+    await stopApi(api);
+  }
+});
