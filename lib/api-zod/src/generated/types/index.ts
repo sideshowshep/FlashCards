@@ -16,3 +16,8 @@ export * from './crop';
 export * from './getRandomCardParams';
 export * from './healthStatus';
 export * from './listCardsParams';
+export * from './savedTest';
+export * from './savedTestTextCase';
+export * from './testInput';
+export * from './testInputTextCase';
+export * from './testRename';

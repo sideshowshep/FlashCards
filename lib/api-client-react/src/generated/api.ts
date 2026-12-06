@@ -28,7 +28,10 @@ import type {
   CategoryRenameResponse,
   GetRandomCardParams,
   HealthStatus,
-  ListCardsParams
+  ListCardsParams,
+  SavedTest,
+  TestInput,
+  TestRename
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -718,5 +721,333 @@ export const useDeleteCard = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getDeleteCardMutationOptions(options));
+    }
+
+export const getListTestsUrl = () => {
+
+
+
+
+  return `/api/tests`
+}
+
+/**
+ * @summary List saved slideshow tests
+ */
+export const listTests = async ( options?: Parameters<typeof customFetch>[1]): Promise<SavedTest[]> => {
+
+  return customFetch<SavedTest[]>(getListTestsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTestsQueryKey = () => {
+    return [
+    `/api/tests`
+    ] as const;
+    }
+
+
+export const getListTestsQueryOptions = <TData = Awaited<ReturnType<typeof listTests>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTestsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTests>>> = ({ signal }) => listTests({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTests>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListTestsQueryResult = NonNullable<Awaited<ReturnType<typeof listTests>>>
+export type ListTestsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List saved slideshow tests
+ */
+
+export function useListTests<TData = Awaited<ReturnType<typeof listTests>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListTestsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateTestUrl = () => {
+
+
+
+
+  return `/api/tests`
+}
+
+/**
+ * @summary Save a slideshow test
+ */
+export const createTest = async (testInput: TestInput, options?: Parameters<typeof customFetch>[1]): Promise<SavedTest> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SavedTest>(getCreateTestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(testInput)
+  }
+);}
+
+
+
+
+
+export const getCreateTestMutationKey = () => ['createTest'] as const;
+
+export const getCreateTestMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTest>>, TError,CreateTestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTest>>, TError,CreateTestMutationVariables, TContext> => {
+
+const mutationKey = getCreateTestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTest>>, CreateTestMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createTest(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateTestMutationResult = NonNullable<Awaited<ReturnType<typeof createTest>>>
+    export type CreateTestMutationBody = BodyType<TestInput>
+    export type CreateTestMutationError = ErrorType<unknown>
+    export type CreateTestMutationVariables = {data: BodyType<TestInput>}
+
+    /**
+ * @summary Save a slideshow test
+ */
+export const useCreateTest = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTest>>, TError,CreateTestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createTest>>,
+        TError,
+        CreateTestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateTestMutationOptions(options));
+    }
+
+export const getRenameTestUrl = (id: string,) => {
+
+
+
+
+  return `/api/tests/${id}`
+}
+
+/**
+ * @summary Rename a saved test
+ */
+export const renameTest = async (id: string,
+    testRename: TestRename, options?: Parameters<typeof customFetch>[1]): Promise<SavedTest> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SavedTest>(getRenameTestUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(testRename)
+  }
+);}
+
+
+
+
+
+export const getRenameTestMutationKey = () => ['renameTest'] as const;
+
+export const getRenameTestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renameTest>>, TError,RenameTestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof renameTest>>, TError,RenameTestMutationVariables, TContext> => {
+
+const mutationKey = getRenameTestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof renameTest>>, RenameTestMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  renameTest(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RenameTestMutationResult = NonNullable<Awaited<ReturnType<typeof renameTest>>>
+    export type RenameTestMutationBody = BodyType<TestRename>
+    export type RenameTestMutationError = ErrorType<void>
+    export type RenameTestMutationVariables = {id: string;data: BodyType<TestRename>}
+
+    /**
+ * @summary Rename a saved test
+ */
+export const useRenameTest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renameTest>>, TError,RenameTestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof renameTest>>,
+        TError,
+        RenameTestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRenameTestMutationOptions(options));
+    }
+
+export const getDeleteTestUrl = (id: string,) => {
+
+
+
+
+  return `/api/tests/${id}`
+}
+
+/**
+ * @summary Delete a saved test
+ */
+export const deleteTest = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteTestUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteTestMutationKey = () => ['deleteTest'] as const;
+
+export const getDeleteTestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTest>>, TError,DeleteTestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteTest>>, TError,DeleteTestMutationVariables, TContext> => {
+
+const mutationKey = getDeleteTestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteTest>>, DeleteTestMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteTest(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteTestMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTest>>>
+
+    export type DeleteTestMutationError = ErrorType<void>
+    export type DeleteTestMutationVariables = {id: string}
+
+    /**
+ * @summary Delete a saved test
+ */
+export const useDeleteTest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTest>>, TError,DeleteTestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteTest>>,
+        TError,
+        DeleteTestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteTestMutationOptions(options));
     }
 

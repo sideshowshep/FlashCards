@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: cards
     description: Shared picture flashcard catalogue
+  - name: tests
+    description: Saved slideshow test configurations
 paths:
   /healthz:
     get:
@@ -158,6 +160,78 @@ paths:
           description: Deleted
         "404":
           description: Card not found
+  /tests:
+    get:
+      operationId: listTests
+      tags: [tests]
+      summary: List saved slideshow tests
+      responses:
+        "200":
+          description: Saved slideshow tests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedTest"
+    post:
+      operationId: createTest
+      tags: [tests]
+      summary: Save a slideshow test
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestInput"
+      responses:
+        "201":
+          description: Saved test
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedTest"
+  /tests/{id}:
+    patch:
+      operationId: renameTest
+      tags: [tests]
+      summary: Rename a saved test
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestRename"
+      responses:
+        "200":
+          description: Renamed test
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedTest"
+        "404":
+          description: Test not found
+    delete:
+      operationId: deleteTest
+      tags: [tests]
+      summary: Delete a saved test
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Test not found
 components:
   schemas:
     HealthStatus:
@@ -260,6 +334,53 @@ components:
           type: integer
           minimum: 0
       required: [updated]
+    SavedTest:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        categories:
+          type: array
+          items:
+            type: string
+        textCase:
+          type: string
+          enum: [upper, mixed, lower, none]
+        clickToReveal:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, name, categories, textCase, clickToReveal, createdAt, updatedAt]
+    TestInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        categories:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        textCase:
+          type: string
+          enum: [upper, mixed, lower, none]
+        clickToReveal:
+          type: boolean
+      required: [name, categories, textCase, clickToReveal]
+    TestRename:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+      required: [name]
     CardsSummary:
       type: object
       properties:

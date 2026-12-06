@@ -19,7 +19,7 @@ A local-first educational PWA for building a shared picture flashcard catalogue 
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
 - API: Express 5
-- Persistence: server-side JSON catalogue plus processed JPEG files
+- Persistence: server-side JSON catalogue, saved slideshow tests, and processed JPEG files
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
@@ -34,7 +34,7 @@ A local-first educational PWA for building a shared picture flashcard catalogue 
 
 ## Architecture decisions
 
-- Cards are shared across devices by storing metadata in `cards.json` and images in an `images/` directory under the persistent data root.
+- Cards and saved slideshow tests are shared across devices through JSON files under the persistent data root; processed images live in its `images/` directory.
 - Uploads arrive as base64 data URLs so the browser can submit ordinary image files and HEIC files through one simple JSON endpoint.
 - HEIC images are converted to JPEG on the server with `heic-convert`; JPEG output keeps playback compatible with tablets and browsers.
 - The admin route is intentionally separate from the child playback route, with a subtle adult-access control in playback.

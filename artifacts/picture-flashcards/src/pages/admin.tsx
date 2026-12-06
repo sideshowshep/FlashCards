@@ -5,9 +5,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   getGetCardsSummaryQueryKey,
   getListCardsQueryKey,
+  getListTestsQueryKey,
   useDeleteCard,
   useGetCardsSummary,
   useHealthCheck,
+  useCreateTest,
   useListCards,
   useRenameCategory,
   useUpdateCard,
@@ -90,6 +92,9 @@ export default function Admin() {
   const [renameValue, setRenameValue] = useState('');
   const [renameError, setRenameError] = useState('');
   const [startOpen, setStartOpen] = useState(false);
+  const [saveTestOpen, setSaveTestOpen] = useState(false);
+  const [saveTestName, setSaveTestName] = useState('');
+  const [saveTestError, setSaveTestError] = useState('');
   const [selectedStartCategories, setSelectedStartCategories] = useState<string[]>([]);
   const [startTextCase, setStartTextCase] = useState<CardTextCase>('upper');
   const [startClickToReveal, setStartClickToReveal] = useState(false);
@@ -105,6 +110,7 @@ export default function Admin() {
   const deleteCard = useDeleteCard();
   const updateCard = useUpdateCard();
   const renameCategoryMutation = useRenameCategory();
+  const createTest = useCreateTest();
   const cards = allCardsQuery.data ?? [];
   const categories = useMemo(
     () => {
@@ -239,6 +245,40 @@ export default function Admin() {
   const beginPractice = () => {
     if (!selectedStartCategories.length) return;
     navigate(`/practice?categories=${selectedStartCategories.map((item) => encodeURIComponent(item)).join(',')}&textCase=${encodeURIComponent(startTextCase)}&clickToReveal=${startClickToReveal && startTextCase !== 'none'}`);
+  };
+
+  const openSaveTest = () => {
+    setSaveTestName('');
+    setSaveTestError('');
+    setSaveTestOpen(true);
+  };
+
+  const saveTest = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = saveTestName.trim();
+    if (!name) {
+      setSaveTestError('Enter a name for this test.');
+      return;
+    }
+    createTest.mutate(
+      {
+        data: {
+          name,
+          categories: selectedStartCategories,
+          textCase: startTextCase,
+          clickToReveal: startClickToReveal && startTextCase !== 'none',
+        },
+      },
+      {
+        onSuccess: () => {
+          void queryClient.invalidateQueries({ queryKey: getListTestsQueryKey() });
+          setSaveTestOpen(false);
+          setStartOpen(false);
+          navigate('/tests');
+        },
+        onError: () => setSaveTestError('This test could not be saved. Try again.'),
+      },
+    );
   };
 
   const openEdit = (card: Card) => {
@@ -477,9 +517,37 @@ export default function Admin() {
             )}
             <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="button" onClick={() => setStartOpen(false)} className="h-11 rounded-xl px-4 text-sm font-semibold text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]" data-testid="button-cancel-start">Cancel</button>
+              <button type="button" onClick={openSaveTest} disabled={!selectedStartCategories.length} className="h-11 rounded-xl border border-[hsl(var(--border))] px-4 text-sm font-semibold text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] disabled:cursor-not-allowed disabled:opacity-50" data-testid="button-save-as-test">Save as Test</button>
               <button type="button" onClick={beginPractice} disabled={!selectedStartCategories.length} className="h-11 rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50" data-testid="button-confirm-start">Start</button>
             </div>
           </div>
+        </div>
+      )}
+
+      {saveTestOpen && (
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-[hsl(var(--foreground)/.42)] p-5 backdrop-blur-[3px]" role="presentation">
+          <form onSubmit={saveTest} className="animate-lift-in w-full max-w-md rounded-[24px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6 shadow-[0_24px_80px_hsl(var(--foreground)/.22)] sm:p-8" role="dialog" aria-modal="true" aria-labelledby="save-test-title" data-testid="dialog-save-test">
+            <p className="font-mono text-[0.61rem] font-bold uppercase tracking-[0.18em] text-[hsl(var(--primary))]">Save this setup</p>
+            <h2 id="save-test-title" className="mt-2 font-serif text-3xl font-semibold leading-tight tracking-[-0.045em]">Name your test</h2>
+            <label className="mt-5 block">
+              <span className="mb-2 block font-mono text-[0.61rem] font-bold uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))]">Test name</span>
+              <input
+                autoFocus
+                value={saveTestName}
+                onChange={(event) => setSaveTestName(event.target.value)}
+                maxLength={80}
+                className="h-12 w-full rounded-xl border border-[hsl(var(--input))] bg-[hsl(var(--background)/.45)] px-4 text-base text-[hsl(var(--foreground))]"
+                data-testid="input-save-test-name"
+              />
+            </label>
+            {saveTestError && <p className="mt-3 text-sm text-[hsl(var(--destructive))]" role="alert" data-testid="status-save-test-error">{saveTestError}</p>}
+            <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button type="button" onClick={() => setSaveTestOpen(false)} className="h-11 rounded-xl px-4 text-sm font-semibold text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]" data-testid="button-cancel-save-test">Cancel</button>
+              <button type="submit" disabled={createTest.isPending} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[hsl(var(--primary))] px-5 text-sm font-semibold text-[hsl(var(--primary-foreground))] disabled:opacity-70" data-testid="button-confirm-save-test">
+                {createTest.isPending && <LoaderCircle size={15} className="animate-spin" />} Save Test
+              </button>
+            </div>
+          </form>
         </div>
       )}
 

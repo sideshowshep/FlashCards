@@ -4,6 +4,9 @@ import {
   CreateCardBody,
   CreateCardResponse,
   DeleteCardParams,
+  DeleteTestParams,
+  DeleteTestResponse,
+  ListTestsResponse,
   GetCardsSummaryResponse,
   GetRandomCardQueryParams,
   GetRandomCardResponse,
@@ -11,18 +14,27 @@ import {
   ListCardsResponse,
   RenameCategoryBody,
   RenameCategoryResponse,
+  CreateTestBody,
+  CreateTestResponse,
+  RenameTestBody,
+  RenameTestParams,
+  RenameTestResponse,
   UpdateCardBody,
   UpdateCardParams,
   UpdateCardResponse,
 } from "@workspace/api-zod";
 import {
   createCard,
+  createTest,
   deleteCard,
+  deleteTest,
   getImagePath,
   getRandomCard,
   getSummary,
   listCards,
+  listTests,
   renameCategory,
+  renameTest,
   updateCard,
 } from "../lib/card-store";
 
@@ -102,6 +114,62 @@ router.post("/cards/rename-category", async (req, res, next) => {
     }
     const updated = await renameCategory(category, newName);
     res.json(RenameCategoryResponse.parse({ updated }));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/tests", async (_req, res, next) => {
+  try {
+    res.json(ListTestsResponse.parse(await listTests()));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/tests", async (req, res, next) => {
+  try {
+    const body = CreateTestBody.parse(req.body);
+    const name = body.name.trim();
+    if (!name) {
+      res.status(400).json({ error: "Test name cannot be blank" });
+      return;
+    }
+    const savedTest = await createTest({ ...body, name });
+    res.status(201).json(CreateTestResponse.parse(savedTest));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.patch("/tests/:id", async (req, res, next) => {
+  try {
+    const params = RenameTestParams.parse(req.params);
+    const body = RenameTestBody.parse(req.body);
+    const name = body.name.trim();
+    if (!name) {
+      res.status(400).json({ error: "Test name cannot be blank" });
+      return;
+    }
+    const savedTest = await renameTest(params.id, name);
+    if (!savedTest) {
+      res.status(404).json({ error: "Test not found" });
+      return;
+    }
+    res.json(RenameTestResponse.parse(savedTest));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.delete("/tests/:id", async (req, res, next) => {
+  try {
+    const params = DeleteTestParams.parse(req.params);
+    if (!(await deleteTest(params.id))) {
+      res.status(404).json({ error: "Test not found" });
+      return;
+    }
+    res.status(204).send();
   } catch (error) {
     next(error);
   }

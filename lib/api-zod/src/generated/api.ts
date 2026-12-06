@@ -191,3 +191,80 @@ export const DeleteCardParams = zod.object({
 export const DeleteCardResponse = zod.void()
 
 
+/**
+ * @summary List saved slideshow tests
+ */
+export const ListTestsResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "categories": zod.array(zod.string()),
+  "textCase": zod.enum(['upper', 'mixed', 'lower', 'none']),
+  "clickToReveal": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListTestsResponse = zod.array(ListTestsResponseItem)
+
+
+/**
+ * @summary Save a slideshow test
+ */
+export const createTestBodyNameMax = 80;
+
+
+
+
+export const CreateTestBody = zod.object({
+  "name": zod.string().min(1).max(createTestBodyNameMax),
+  "categories": zod.array(zod.string()).min(1),
+  "textCase": zod.enum(['upper', 'mixed', 'lower', 'none']),
+  "clickToReveal": zod.boolean()
+})
+
+export const CreateTestResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "categories": zod.array(zod.string()),
+  "textCase": zod.enum(['upper', 'mixed', 'lower', 'none']),
+  "clickToReveal": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Rename a saved test
+ */
+export const RenameTestParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const renameTestBodyNameMax = 80;
+
+
+
+export const RenameTestBody = zod.object({
+  "name": zod.string().min(1).max(renameTestBodyNameMax)
+})
+
+export const RenameTestResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "categories": zod.array(zod.string()),
+  "textCase": zod.enum(['upper', 'mixed', 'lower', 'none']),
+  "clickToReveal": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a saved test
+ */
+export const DeleteTestParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const DeleteTestResponse = zod.void()
+
+

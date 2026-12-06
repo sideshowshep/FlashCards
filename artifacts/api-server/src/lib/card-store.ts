@@ -32,6 +32,16 @@ export type StoredCard = {
   updatedAt: string;
 };
 
+export type StoredTest = {
+  id: string;
+  name: string;
+  categories: string[];
+  textCase: "upper" | "mixed" | "lower" | "none";
+  clickToReveal: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
 const dataRoot = path.resolve(
   process.env.FLASHCARDS_DATA_DIR
     ?? (process.env.NODE_ENV === "production"
@@ -40,6 +50,7 @@ const dataRoot = path.resolve(
 );
 const imageRoot = path.join(dataRoot, "images");
 const cardsPath = path.join(dataRoot, "cards.json");
+const testsPath = path.join(dataRoot, "tests.json");
 
 let writeQueue = Promise.resolve();
 
@@ -50,6 +61,12 @@ async function ensureStore() {
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     await writeFile(cardsPath, "[]\n", "utf8");
+  }
+  try {
+    await readFile(testsPath, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    await writeFile(testsPath, "[]\n", "utf8");
   }
 }
 
@@ -73,6 +90,24 @@ async function writeCards(cards: StoredCard[]) {
   await ensureStore();
   writeQueue = writeQueue.then(() =>
     writeFile(cardsPath, `${JSON.stringify(cards, null, 2)}\n`, "utf8"),
+  );
+  await writeQueue;
+}
+
+async function readTests(): Promise<StoredTest[]> {
+  await ensureStore();
+  const raw = await readFile(testsPath, "utf8");
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed)) {
+    throw new Error("The saved tests collection is not a JSON array");
+  }
+  return parsed as StoredTest[];
+}
+
+async function writeTests(tests: StoredTest[]) {
+  await ensureStore();
+  writeQueue = writeQueue.then(() =>
+    writeFile(testsPath, `${JSON.stringify(tests, null, 2)}\n`, "utf8"),
   );
   await writeQueue;
 }
@@ -208,8 +243,75 @@ export async function renameCategory(category: string, newName: string) {
     };
   });
 
-  if (updated > 0) await writeCards(renamed);
+  if (updated > 0) {
+    await writeCards(renamed);
+    const savedTests = await readTests();
+    let testsChanged = false;
+    const updatedTests = savedTests.map((savedTest) => {
+      const categories = savedTest.categories.map((savedCategory) => (
+        categoryKey(savedCategory) === sourceKey
+          ? categoryKey(normalizedName)
+          : savedCategory
+      ));
+      if (categories.every((savedCategory, index) => savedCategory === savedTest.categories[index])) {
+        return savedTest;
+      }
+      testsChanged = true;
+      return { ...savedTest, categories, updatedAt: new Date().toISOString() };
+    });
+    if (testsChanged) await writeTests(updatedTests);
+  }
   return updated;
+}
+
+export async function listTests() {
+  const tests = await readTests();
+  return tests.sort((left, right) => left.name.localeCompare(right.name));
+}
+
+export async function createTest(input: {
+  name: string;
+  categories: string[];
+  textCase: StoredTest["textCase"];
+  clickToReveal: boolean;
+}) {
+  const now = new Date().toISOString();
+  const savedTest: StoredTest = {
+    id: randomUUID(),
+    name: input.name.trim(),
+    categories: [...new Set(input.categories)],
+    textCase: input.textCase,
+    clickToReveal: input.clickToReveal && input.textCase !== "none",
+    createdAt: now,
+    updatedAt: now,
+  };
+  const tests = await readTests();
+  tests.push(savedTest);
+  await writeTests(tests);
+  return savedTest;
+}
+
+export async function renameTest(id: string, name: string) {
+  const tests = await readTests();
+  const index = tests.findIndex((savedTest) => savedTest.id === id);
+  if (index < 0) return undefined;
+  const renamed: StoredTest = {
+    ...tests[index],
+    name: name.trim(),
+    updatedAt: new Date().toISOString(),
+  };
+  tests[index] = renamed;
+  await writeTests(tests);
+  return renamed;
+}
+
+export async function deleteTest(id: string) {
+  const tests = await readTests();
+  const index = tests.findIndex((savedTest) => savedTest.id === id);
+  if (index < 0) return false;
+  tests.splice(index, 1);
+  await writeTests(tests);
+  return true;
 }
 
 export async function createCard(input: {

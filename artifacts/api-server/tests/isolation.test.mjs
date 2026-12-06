@@ -341,6 +341,18 @@ test("renames every card in a category without changing other cards", async () =
 
   try {
     await waitForHealth(api, port);
+    const savedTestResponse = await fetch(`http://127.0.0.1:${port}/api/tests`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name: "Pet practice",
+        categories: ["pets"],
+        textCase: "upper",
+        clickToReveal: false,
+      }),
+    });
+    assert.equal(savedTestResponse.status, 201);
+
     const renameResponse = await fetch(
       `http://127.0.0.1:${port}/api/cards/rename-category`,
       {
@@ -362,7 +374,63 @@ test("renames every card in a category without changing other cards", async () =
         ["family-one", "Family"],
       ],
     );
+    const [savedTest] = await (await fetch(`http://127.0.0.1:${port}/api/tests`)).json();
+    assert.deepEqual(savedTest?.categories, ["animals"]);
   } finally {
     await stopApi(api);
+  }
+});
+
+test("saved slideshow tests persist and support rename and delete", async () => {
+  const dataRoot = path.join(testDataRoot, "saved-tests");
+  const port = await getFreePort();
+  const config = {
+    name: "Evening practice",
+    categories: ["pets", "home"],
+    textCase: "mixed",
+    clickToReveal: true,
+  };
+  const firstApi = startApi(port, dataRoot);
+  let replacementApi;
+
+  try {
+    await waitForHealth(firstApi, port);
+    const createResponse = await fetch(`http://127.0.0.1:${port}/api/tests`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(config),
+    });
+    assert.equal(createResponse.status, 201);
+    const createdTest = await createResponse.json();
+    assert.equal(createdTest.name, config.name);
+    assert.deepEqual(createdTest.categories, config.categories);
+    assert.equal(createdTest.clickToReveal, true);
+    await stopApi(firstApi);
+
+    replacementApi = startApi(port, dataRoot);
+    await waitForHealth(replacementApi, port);
+    const listResponse = await fetch(`http://127.0.0.1:${port}/api/tests`);
+    assert.deepEqual(await listResponse.json(), [createdTest]);
+
+    const renameResponse = await fetch(
+      `http://127.0.0.1:${port}/api/tests/${createdTest.id}`,
+      {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: "Weekend practice" }),
+      },
+    );
+    assert.equal(renameResponse.status, 200);
+    assert.equal((await renameResponse.json()).name, "Weekend practice");
+
+    const deleteResponse = await fetch(
+      `http://127.0.0.1:${port}/api/tests/${createdTest.id}`,
+      { method: "DELETE" },
+    );
+    assert.equal(deleteResponse.status, 204);
+    assert.deepEqual(await (await fetch(`http://127.0.0.1:${port}/api/tests`)).json(), []);
+  } finally {
+    await stopApi(firstApi);
+    if (replacementApi) await stopApi(replacementApi);
   }
 });

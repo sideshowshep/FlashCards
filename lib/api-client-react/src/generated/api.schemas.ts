@@ -83,6 +83,56 @@ export interface CategoryRenameResponse {
   updated: number;
 }
 
+export type SavedTestTextCase = typeof SavedTestTextCase[keyof typeof SavedTestTextCase];
+
+
+export const SavedTestTextCase = {
+  upper: 'upper',
+  mixed: 'mixed',
+  lower: 'lower',
+  none: 'none',
+} as const;
+
+export interface SavedTest {
+  id: string;
+  name: string;
+  categories: string[];
+  textCase: SavedTestTextCase;
+  clickToReveal: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type TestInputTextCase = typeof TestInputTextCase[keyof typeof TestInputTextCase];
+
+
+export const TestInputTextCase = {
+  upper: 'upper',
+  mixed: 'mixed',
+  lower: 'lower',
+  none: 'none',
+} as const;
+
+export interface TestInput {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  name: string;
+  /** @minItems 1 */
+  categories: string[];
+  textCase: TestInputTextCase;
+  clickToReveal: boolean;
+}
+
+export interface TestRename {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  name: string;
+}
+
 export interface CardsSummary {
   total: number;
   categories: number;
