@@ -14,6 +14,7 @@ import {
 } from '@workspace/api-client-react';
 import type { Card } from '@workspace/api-client-react';
 import { BrandMark } from '@/components/brand-mark';
+import { CatalogueTabs } from '@/components/catalogue-tabs';
 import { Switch } from '@/components/ui/switch';
 import type { CardTextCase } from '@/lib/card-text';
 
@@ -292,7 +293,7 @@ export default function Admin() {
   const isLoading = allCardsQuery.isLoading || summaryQuery.isLoading;
 
   return (
-    <main className="paper-grain min-h-[100dvh] bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
+    <main className="paper-grain min-h-[100dvh] bg-[hsl(var(--background))] pb-24 text-[hsl(var(--foreground))]">
       <div className="mx-auto min-h-[100dvh] w-full max-w-[1440px] px-5 py-5 sm:px-8 sm:py-7 lg:px-12">
         <header className="flex items-center justify-between">
           <BrandMark to="/admin" />
@@ -525,6 +526,7 @@ export default function Admin() {
           </form>
         </div>
       )}
+      <CatalogueTabs activeTab="cards" />
     </main>
   );
 }
