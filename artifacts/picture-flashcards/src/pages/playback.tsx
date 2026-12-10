@@ -273,7 +273,7 @@ export default function Playback() {
               className="absolute inset-0 flex flex-col items-center justify-center"
             >
               {showCategory && playbackCard.category && (
-                <p className="mb-3 shrink-0 font-mono text-sm font-bold uppercase tracking-[0.16em] text-[hsl(var(--primary))]">
+                <p className="mb-3 shrink-0 font-mono text-lg font-bold uppercase tracking-[0.16em] text-[hsl(var(--primary))]">
                   {playbackCard.category}
                 </p>
               )}
@@ -358,7 +358,7 @@ export default function Playback() {
               </div>
             ) : card ? (
               <div className="animate-card-in overflow-hidden rounded-[25px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-[0_16px_45px_hsl(var(--foreground)/.08)]" key={card.id} data-testid={`card-playback-${card.id}`}>
-                {showCategory && card.category && <p className="px-5 pt-5 font-mono text-[0.62rem] font-bold uppercase tracking-[0.15em] text-[hsl(var(--primary))] sm:px-7 sm:pt-7" data-testid={`text-playback-category-${card.id}`}>{card.category}</p>}
+                {showCategory && card.category && <p className="px-5 pt-5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-[hsl(var(--primary))] sm:px-7 sm:pt-7 sm:text-sm" data-testid={`text-playback-category-${card.id}`}>{card.category}</p>}
                 <div className="relative aspect-[4/5] overflow-hidden bg-[hsl(var(--muted))]">
                   <img src={card.imageUrl} alt={card.title} className="h-full w-full object-cover" data-testid={`img-playback-${card.id}`} />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[hsl(var(--foreground)/.28)] to-transparent" />
