@@ -1,29 +1,14 @@
 [
   {
-    "id": "efefd084-e1e3-4841-897a-35908174ef3b",
-    "name": "Test test",
+    "id": "eae56e64-0990-4b1b-821b-f4dbab54d3e0",
+    "name": "Music",
     "categories": [
-      "people",
-      "at home"
+      "music"
     ],
     "textCase": "mixed",
-    "clickToReveal": true,
-    "createdAt": "2026-12-06T09:51:31.372Z",
-    "updatedAt": "2026-12-06T09:51:31.372Z",
-    "showCategory": false
-  },
-  {
-    "id": "df301628-c17a-4222-ae13-80ded853f28a",
-    "name": "Thjj",
-    "categories": [
-      "at home",
-      "people",
-      "pets"
-    ],
-    "textCase": "upper",
-    "clickToReveal": true,
+    "clickToReveal": false,
     "showCategory": true,
-    "createdAt": "2026-12-10T15:20:29.001Z",
-    "updatedAt": "2026-12-10T15:20:29.001Z"
+    "createdAt": "2026-12-10T17:28:25.751Z",
+    "updatedAt": "2026-12-10T17:28:25.751Z"
   }
 ]

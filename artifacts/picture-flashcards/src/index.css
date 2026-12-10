@@ -498,16 +498,19 @@ body,
   font-family: 'Atkinson Hyperlegible', Arial, sans-serif;
 }
 
-.musical-flat-symbol {
+.musical-accidental-symbol {
   display: inline-block;
   font-family: 'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols 2', sans-serif;
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: 0.35em;
 }
 
-.musical-flat-symbol--title {
+.musical-accidental-symbol--title {
   margin-inline: 0.05em;
 }
 
-.musical-flat-symbol--note {
+.musical-accidental-symbol--note {
   margin-inline: 0.05em;
 }
 
