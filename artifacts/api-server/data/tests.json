@@ -9,6 +9,21 @@
     "textCase": "mixed",
     "clickToReveal": true,
     "createdAt": "2026-12-06T09:51:31.372Z",
-    "updatedAt": "2026-12-06T09:51:31.372Z"
+    "updatedAt": "2026-12-06T09:51:31.372Z",
+    "showCategory": false
+  },
+  {
+    "id": "df301628-c17a-4222-ae13-80ded853f28a",
+    "name": "Thjj",
+    "categories": [
+      "at home",
+      "people",
+      "pets"
+    ],
+    "textCase": "upper",
+    "clickToReveal": true,
+    "showCategory": true,
+    "createdAt": "2026-12-10T15:20:29.001Z",
+    "updatedAt": "2026-12-10T15:20:29.001Z"
   }
 ]
