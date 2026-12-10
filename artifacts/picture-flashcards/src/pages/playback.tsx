@@ -297,7 +297,7 @@ export default function Playback() {
                     />
                     {playbackCard.note.trim() && (
                       <p className="mt-1 max-h-[20dvh] max-w-[88vw] overflow-y-auto whitespace-pre-line text-center text-[32px] leading-snug text-[hsl(var(--muted-foreground))]">
-                        <MusicalText text={playbackCard.note} />
+                        <MusicalText text={playbackCard.note} variant="note" />
                       </p>
                     )}
                   </div>
@@ -370,7 +370,7 @@ export default function Playback() {
                     {selectedTextCase !== 'none' && (
                       <FittedSingleLineTitle text={formatCardText(card.title, selectedTextCase)} level={2} maxFontSize={40} minFontSize={18} className="w-full max-w-full font-serif font-semibold tracking-[-0.045em]" testId={`text-playback-title-${card.id}`} />
                     )}
-                    {card.note.trim() && <p className="mt-1 whitespace-pre-line text-xl leading-snug text-[hsl(var(--muted-foreground))]" data-testid={`text-playback-note-${card.id}`}><MusicalText text={card.note} /></p>}
+                    {card.note.trim() && <p className="mt-1 whitespace-pre-line text-xl leading-snug text-[hsl(var(--muted-foreground))]" data-testid={`text-playback-note-${card.id}`}><MusicalText text={card.note} variant="note" /></p>}
                   </div>
                   <div className="flex items-center gap-2">
                     <button type="button" onClick={() => (playing ? setPlaying(false) : startPlayback())} className="inline-flex h-11 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-emerald-700" data-testid="button-toggle-playback">

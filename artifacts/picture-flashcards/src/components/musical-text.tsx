@@ -1,11 +1,16 @@
 type MusicalTextProps = {
   text: string;
+  variant: 'title' | 'note';
 };
 
-export function MusicalText({ text }: MusicalTextProps) {
-  return text.split(/(♭)/g).map((part, index) => (
+export function MusicalText({ text, variant }: MusicalTextProps) {
+  const displayText = variant === 'note'
+    ? text.replace(/([A-Ga-g])\s+♭/g, '$1♭')
+    : text;
+
+  return displayText.split(/(♭)/g).map((part, index) => (
     part === '♭'
-      ? <span key={index} className="musical-flat-symbol">{part}</span>
+      ? <span key={index} className={`musical-flat-symbol musical-flat-symbol--${variant}`}>{part}</span>
       : part
   ));
 }

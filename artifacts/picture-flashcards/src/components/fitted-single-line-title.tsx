@@ -77,7 +77,7 @@ export function FittedSingleLineTitle({
       style={{ fontSize }}
       data-testid={testId}
     >
-      <MusicalText text={text} />
+      <MusicalText text={text} variant="title" />
     </Tag>
   );
 }
