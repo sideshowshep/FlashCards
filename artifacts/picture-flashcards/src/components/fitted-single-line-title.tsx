@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { MusicalText } from '@/components/musical-text';
 
 type FittedSingleLineTitleProps = {
   text: string;
@@ -76,7 +77,7 @@ export function FittedSingleLineTitle({
       style={{ fontSize }}
       data-testid={testId}
     >
-      {text}
+      <MusicalText text={text} />
     </Tag>
   );
 }
