@@ -378,7 +378,7 @@ export default function Admin() {
               <button type="button" onClick={openCreate} className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-[hsl(var(--primary))] px-5 text-sm font-semibold text-[hsl(var(--primary-foreground))]" data-testid="button-empty-add-card"><Plus size={16} /> Add picture</button>
             </div>
           ) : (
-            <div className="space-y-10">
+            <div className="space-y-6">
               {groupedCards.map(([group, groupCards]) => (
                 <section key={group} aria-labelledby={`category-${group.replace(/\s+/g, '-').toLowerCase()}`}>
                   {(() => {
@@ -417,7 +417,7 @@ export default function Admin() {
                           <ChevronDown size={18} className={`ml-auto text-[hsl(var(--muted-foreground))] transition-transform ${isExpanded ? 'rotate-180' : ''}`} aria-hidden="true" />
                         </button>
                         {isExpanded && (
-                          <div id={`category-content-${group.replace(/\s+/g, '-').toLowerCase()}`} className="mb-8 overflow-hidden rounded-[20px] border border-[hsl(var(--border))] bg-[hsl(var(--card)/.7)]">
+                          <div id={`category-content-${group.replace(/\s+/g, '-').toLowerCase()}`} className="mb-4 overflow-hidden rounded-[20px] border border-[hsl(var(--border))] bg-[hsl(var(--card)/.7)]">
                             {groupCards.map((card) => (
                               <article
                                 key={card.id}
