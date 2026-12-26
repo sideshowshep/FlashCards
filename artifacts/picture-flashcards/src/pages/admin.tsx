@@ -484,11 +484,9 @@ export default function Admin() {
 
       {startOpen && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-[hsl(var(--foreground)/.38)] p-5 backdrop-blur-[3px]" role="presentation">
-          <div className="animate-lift-in w-full max-w-md rounded-[24px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6 shadow-[0_24px_80px_hsl(var(--foreground)/.22)] sm:p-8" role="dialog" aria-modal="true" aria-labelledby="start-title" data-testid="dialog-start-practice">
-            <p className="font-mono text-[0.61rem] font-bold uppercase tracking-[0.18em] text-[hsl(var(--primary))]">Choose a practice set</p>
-            <h2 id="start-title" className="mt-2 font-serif text-3xl font-semibold leading-tight tracking-[-0.045em]">What should we practise?</h2>
-            <p className="mt-3 text-sm leading-relaxed text-[hsl(var(--muted-foreground))]">Choose one or more categories for this slideshow.</p>
-            <div className="mt-6 max-h-[42dvh] space-y-2 overflow-y-auto">
+          <div className="animate-lift-in max-h-[calc(100dvh-2.5rem)] w-full max-w-md overflow-y-auto rounded-[24px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 shadow-[0_24px_80px_hsl(var(--foreground)/.22)] sm:p-6" role="dialog" aria-modal="true" aria-labelledby="start-title" data-testid="dialog-start-practice">
+            <h2 id="start-title" className="font-serif text-2xl font-semibold leading-tight tracking-[-0.045em]">What should we practise?</h2>
+            <div className="mt-4 max-h-[32dvh] space-y-2 overflow-y-auto">
               {categories.length > 0 ? categories.map((item) => {
                 const selected = selectedStartCategories.includes(item.key);
                 return (
@@ -501,13 +499,13 @@ export default function Admin() {
                 <p className="rounded-xl bg-[hsl(var(--muted)/.55)] p-4 text-sm text-[hsl(var(--muted-foreground))]">Add a card with a category before starting practice.</p>
               )}
             </div>
-            <label className="mt-5 block">
-              <span className="mb-2 block font-mono text-[0.61rem] font-bold uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))]">Text Case</span>
+            <label className="mt-4 flex items-center justify-between gap-4">
+              <span className="font-mono text-[0.68rem] font-bold uppercase tracking-[0.12em] text-[hsl(var(--muted-foreground))]">Text Case</span>
               <select value={startTextCase} onChange={(event) => {
                 const nextTextCase = event.target.value as CardTextCase;
                 setStartTextCase(nextTextCase);
                 if (nextTextCase === 'none') setStartClickToReveal(false);
-              }} className="h-11 w-full rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/.75)] px-3 text-sm font-medium text-[hsl(var(--foreground))]" data-testid="select-start-text-case">
+              }} className="h-10 w-[58%] rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/.75)] px-3 text-sm font-medium text-[hsl(var(--foreground))]" data-testid="select-start-text-case">
                 <option value="upper">Upper case</option>
                 <option value="mixed">Mixed case</option>
                 <option value="lower">Lower case</option>
@@ -515,11 +513,8 @@ export default function Admin() {
               </select>
             </label>
             {startTextCase !== 'none' && (
-              <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-[hsl(var(--border))] px-4 py-3" data-testid="option-click-to-reveal">
-                <div>
-                  <p className="text-sm font-semibold">Click to Reveal</p>
-                  <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">Show the label after a tap or click.</p>
-                </div>
+              <div className="mt-3 flex items-center justify-between gap-4 py-1" data-testid="option-click-to-reveal">
+                <p className="text-sm font-semibold">Click to Reveal</p>
                 <Switch
                   checked={startClickToReveal}
                   onCheckedChange={setStartClickToReveal}
@@ -528,11 +523,8 @@ export default function Admin() {
                 />
               </div>
             )}
-            <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-[hsl(var(--border))] px-4 py-3" data-testid="option-show-category">
-              <div>
-                <p className="text-sm font-semibold">Show category</p>
-                <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">Display it above each picture.</p>
-              </div>
+            <div className="mt-2 flex items-center justify-between gap-4 py-1" data-testid="option-show-category">
+              <p className="text-sm font-semibold">Show category Title</p>
               <Switch
                 checked={startShowCategory}
                 onCheckedChange={setStartShowCategory}
