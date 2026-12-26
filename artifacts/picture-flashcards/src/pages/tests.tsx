@@ -9,9 +9,8 @@ import {
   useListTests,
   useRenameTest,
 } from '@workspace/api-client-react';
-import type { Card, SavedTest } from '@workspace/api-client-react';
+import type { SavedTest } from '@workspace/api-client-react';
 import { BrandMark } from '@/components/brand-mark';
-import { CardArchiveTools } from '@/components/card-archive-tools';
 import { CatalogueTabs } from '@/components/catalogue-tabs';
 
 function categoryKey(value: string | null | undefined) {
@@ -95,7 +94,6 @@ export default function Tests() {
               <p className="text-sm text-[hsl(var(--muted-foreground))]">Saved slideshow setups</p>
             </div>
           </div>
-          <CardArchiveTools cards={cards} isLoading={cardsQuery.isLoading} />
           {testsQuery.isLoading ? (
             <div className="rounded-[20px] border border-[hsl(var(--border))] bg-[hsl(var(--card)/.7)] p-6 text-sm text-[hsl(var(--muted-foreground))]">Loading tests…</div>
           ) : testsQuery.isError ? (

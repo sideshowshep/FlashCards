@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
-import { ChevronDown, CircleAlert, Eye, EyeOff, FolderOpen, LoaderCircle, Plus, Trash2 } from 'lucide-react';
+import { Archive, ChevronDown, CircleAlert, Eye, EyeOff, FolderOpen, LoaderCircle, Plus, Trash2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getGetCardsSummaryQueryKey,
@@ -468,6 +468,16 @@ export default function Admin() {
               ))}
             </div>
           )}
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              onClick={() => navigate('/backup')}
+              className="inline-flex h-11 items-center gap-2 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/.7)] px-5 text-sm font-semibold text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--muted))]"
+              data-testid="button-open-backup"
+            >
+              <Archive size={16} /> Backup
+            </button>
+          </div>
         </section>
 
       </div>
