@@ -45,6 +45,26 @@ function blobToDataUrl(blob: Blob) {
   });
 }
 
+function getFullImageCrop(imageData: string) {
+  return new Promise<{ x: number; y: number; width: number; height: number }>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => {
+      if (!image.naturalWidth || !image.naturalHeight) {
+        reject(new Error('An imported image has no readable dimensions.'));
+        return;
+      }
+      resolve({
+        x: 0,
+        y: 0,
+        width: image.naturalWidth,
+        height: image.naturalHeight,
+      });
+    };
+    image.onerror = () => reject(new Error('An imported image could not be decoded.'));
+    image.src = imageData;
+  });
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -191,12 +211,14 @@ export function CardArchiveTools({ cards, isLoading }: { cards: Card[]; isLoadin
         const card = archiveCards[index];
         setStatus(`Importing card ${index + 1} of ${archiveCards.length}…`);
         try {
+          const crop = await getFullImageCrop(card.imageData);
           const createdCard = await createCard.mutateAsync({
             data: {
               title: card.title,
               note: card.note,
               category: card.category,
               imageData: card.imageData,
+              crop,
             },
           });
           imported += 1;
