@@ -106,18 +106,11 @@ export default function Tests() {
           ) : (
             <div className="space-y-3">
               {tests.map((savedTest) => {
-                const labels = categoryLabels(savedTest);
                 return (
                   <article key={savedTest.id} className="rounded-[20px] border border-[hsl(var(--border))] bg-[hsl(var(--card)/.75)] p-4 sm:p-5" data-testid={`card-saved-test-${savedTest.id}`}>
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                       <div className="min-w-0 flex-1">
                         <h2 className="truncate font-serif text-xl font-semibold tracking-[-0.035em]">{savedTest.name}</h2>
-                        <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">{labels.join(', ')}</p>
-                        <p className="mt-1 font-mono text-[0.62rem] font-bold uppercase tracking-[0.1em] text-[hsl(var(--muted-foreground))]">
-                          {savedTest.textCase === 'none' ? 'No text' : `${savedTest.textCase} case`}
-                          {savedTest.clickToReveal ? ' · click to reveal' : ''}
-                          {savedTest.showCategory ? ' · category shown' : ''}
-                        </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
                         <button type="button" onClick={() => navigate(practiceUrl(savedTest))} className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700" data-testid={`button-start-test-${savedTest.id}`}><Play size={15} /> Start</button>
@@ -137,6 +130,15 @@ export default function Tests() {
         <div className="fixed inset-0 z-50 grid place-items-center bg-[hsl(var(--foreground)/.38)] p-5 backdrop-blur-[3px]" role="presentation">
           <form onSubmit={submitRename} className="w-full max-w-md rounded-[24px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6 shadow-[0_24px_80px_hsl(var(--foreground)/.22)] sm:p-8" role="dialog" aria-modal="true" aria-labelledby="rename-test-title" data-testid="dialog-rename-test">
             <h2 id="rename-test-title" className="font-serif text-3xl font-semibold">Rename test</h2>
+            <div className="mt-4 rounded-xl bg-[hsl(var(--muted)/.55)] p-4" data-testid="rename-test-details">
+              <p className="font-mono text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[hsl(var(--muted-foreground))]">Categories</p>
+              <p className="mt-1 text-sm font-medium">{categoryLabels(renameTarget).join(', ') || 'No categories'}</p>
+              <p className="mt-2 font-mono text-[0.62rem] font-bold uppercase tracking-[0.1em] text-[hsl(var(--muted-foreground))]">
+                {renameTarget.textCase === 'none' ? 'No text' : `${renameTarget.textCase} case`}
+                {renameTarget.clickToReveal ? ' · click to reveal' : ''}
+                {renameTarget.showCategory ? ' · category shown' : ''}
+              </p>
+            </div>
             <label className="mt-5 block">
               <span className="mb-2 block font-mono text-[0.61rem] font-bold uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))]">Test name</span>
               <input autoFocus value={renameValue} onChange={(event) => setRenameValue(event.target.value)} maxLength={80} className="h-12 w-full rounded-xl border border-[hsl(var(--input))] bg-[hsl(var(--background)/.45)] px-4 text-base" data-testid="input-rename-test" />
