@@ -108,12 +108,10 @@ export default function Tests() {
               {tests.map((savedTest) => {
                 return (
                   <article key={savedTest.id} className="rounded-[20px] border border-[hsl(var(--border))] bg-[hsl(var(--card)/.75)] p-4 sm:p-5" data-testid={`card-saved-test-${savedTest.id}`}>
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                      <div className="min-w-0 flex-1">
-                        <h2 className="truncate font-serif text-xl font-semibold tracking-[-0.035em]">{savedTest.name}</h2>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <button type="button" onClick={() => navigate(practiceUrl(savedTest))} className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700" data-testid={`button-start-test-${savedTest.id}`}><Play size={15} /> Start</button>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <button type="button" onClick={() => navigate(practiceUrl(savedTest))} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white hover:bg-emerald-700" aria-label={`Start ${savedTest.name}`} data-testid={`button-start-test-${savedTest.id}`}><Play size={17} fill="currentColor" /></button>
+                      <h2 className="min-w-0 flex-1 truncate font-serif text-xl font-semibold tracking-[-0.035em]">{savedTest.name}</h2>
+                      <div className="ml-auto flex shrink-0 items-center gap-1">
                         <button type="button" onClick={() => { setRenameTarget(savedTest); setRenameValue(savedTest.name); setRenameError(''); }} className="grid h-10 w-10 place-items-center rounded-xl border border-[hsl(var(--border))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]" aria-label={`Rename ${savedTest.name}`} data-testid={`button-rename-test-${savedTest.id}`}><Pencil size={16} /></button>
                         <button type="button" onClick={() => { setDeleteTarget(savedTest); setDeleteError(''); }} className="grid h-10 w-10 place-items-center rounded-xl text-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive)/.1)]" aria-label={`Delete ${savedTest.name}`} data-testid={`button-delete-test-${savedTest.id}`}><Trash2 size={17} /></button>
                       </div>
