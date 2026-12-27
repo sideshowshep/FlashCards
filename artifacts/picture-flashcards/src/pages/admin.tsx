@@ -542,7 +542,7 @@ export default function Admin() {
       )}
 
       {saveTestOpen && (
-        <div className="fixed inset-0 z-[60] grid place-items-center bg-[hsl(var(--foreground)/.42)] p-5 backdrop-blur-[3px]" role="presentation">
+        <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-[hsl(var(--foreground)/.42)] px-4 pb-4 pt-[8vh] backdrop-blur-[3px] sm:items-center sm:p-5" role="presentation">
           <form onSubmit={saveTest} className="animate-lift-in w-full max-w-md rounded-[24px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6 shadow-[0_24px_80px_hsl(var(--foreground)/.22)] sm:p-8" role="dialog" aria-modal="true" aria-labelledby="save-test-title" data-testid="dialog-save-test">
             <p className="font-mono text-[0.61rem] font-bold uppercase tracking-[0.18em] text-[hsl(var(--primary))]">Save this setup</p>
             <h2 id="save-test-title" className="mt-2 font-serif text-3xl font-semibold leading-tight tracking-[-0.045em]">Name your test</h2>
